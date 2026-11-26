@@ -245,14 +245,15 @@ const REPLACED = new Set(['iframe', 'select', 'textarea', 'object', 'embed']);
 const visible = node => !node.aria && !node.excluded && (!node.hidden || REPLACED.has(node.tag));
 // Reading eligibility follows control semantics; Tab eligibility also depends
 // on disabled state and tabindex.
+const tabindexValue = value => /^[\t\n\f\r ]*[+-]?\d+[\t\n\f\r ]*$/.test(value ?? '') ? Number(value) : null;
 const CONTROL = node => {
   const a = node.attrs;
   if (node.tag === 'a' || node.tag === 'area') return Object.hasOwn(a, 'href');
   if (node.tag === 'input') return (a.type ?? '').toLowerCase() !== 'hidden';
-  return ['button', 'select', 'textarea', 'iframe'].includes(node.tag) || (a.tabindex !== undefined && Number(a.tabindex) >= 0);
+  return ['button', 'select', 'textarea', 'iframe'].includes(node.tag) || (tabindexValue(a.tabindex) !== null && tabindexValue(a.tabindex) >= 0);
 };
 const FOCUSABLE = (node, elements) => visible(node) && !isDisabled(node, elements)
-  && !(node.attrs.tabindex !== undefined && Number(node.attrs.tabindex) < 0) && CONTROL(node);
+  && !(tabindexValue(node.attrs.tabindex) !== null && tabindexValue(node.attrs.tabindex) < 0) && CONTROL(node);
 const ROLE = { a: 'Link', area: 'Link', button: 'Button', select: 'List box', textarea: 'Edit text', iframe: 'Frame' };
 const controlRole = node => node.tag === 'input'
   ? (['button', 'submit', 'reset', 'image'].includes((node.attrs.type ?? '').toLowerCase()) ? 'Button' : 'Edit text')
@@ -263,7 +264,7 @@ const issueAt = (report, node) => (report.issues ?? []).find(i => i.start === no
 export function keyboardPath(report) {
   if (!report?.parsed) return [];
   const names = nameContext(report.parsed);
-  const priority = node => Number(node.attrs.tabindex) > 0 ? Number(node.attrs.tabindex) : Infinity;
+  const priority = node => tabindexValue(node.attrs.tabindex) > 0 ? tabindexValue(node.attrs.tabindex) : Infinity;
   return report.parsed.elements.filter(node => FOCUSABLE(node, report.parsed.elements))
     .sort((a, b) => priority(a) === priority(b) ? a.start - b.start : priority(a) - priority(b)).map((node, i) => {
     const role = controlRole(node);
