@@ -6,14 +6,13 @@
 // captures docs/desktop.png and docs/remediation.png. Node standard library only.
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm, mkdir, writeFile, readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { requireChromePath } from './chrome-path.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DOCS = join(ROOT, 'docs');
-const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CDP_TIMEOUT = Number(process.env.CDP_TIMEOUT_MS) || 10000;
@@ -177,9 +176,9 @@ async function startServer() {
 }
 
 async function startChrome() {
-  if (!existsSync(CHROME)) throw new Error(`Chrome not found at ${CHROME}`);
+  const chromePath = requireChromePath();
   profile = await mkdtemp(join(tmpdir(), 'accesslens-check-'));
-  chrome = spawn(CHROME, [
+  chrome = spawn(chromePath, [
     '--headless=new',
     '--mute-audio',
     '--no-first-run',
@@ -217,6 +216,8 @@ async function main() {
   console.log('chrome: headless profile', profile);
 
   cdp = await CDP.connect(wsUrl);
+  const browserVersion = await cdp.send('Browser.getVersion');
+  console.log(`browser: ${browserVersion.product} revision ${browserVersion.revision}`);
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   ({ sessionId: sid } = await cdp.send('Target.attachToTarget', { targetId, flatten: true }));
 

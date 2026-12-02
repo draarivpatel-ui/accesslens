@@ -64,7 +64,7 @@ npm run eval:check
 npm run browser:check
 ```
 
-The last command requires locally installed Chrome. It is independent of the app and writes screenshots to `docs/`.
+The last command requires Chrome or Chromium. It checks the standard macOS and Linux install paths; set `CHROME_PATH` when the executable is elsewhere. It is independent of the app and writes screenshots to `docs/`.
 
 | Frozen synthetic task | Measure |
 | --- | --- |
