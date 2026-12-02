@@ -189,16 +189,21 @@ async function startChrome() {
     `--user-data-dir=${profile}`,
     '--remote-debugging-port=0',
     'about:blank'
-  ], { stdio: 'ignore' });
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let stderr = '';
+  chrome.stderr.on('data', part => { stderr = (stderr + part).slice(-2000); });
   for (let i = 0; i < 200; i++) {
     try {
       const text = await readFile(join(profile, 'DevToolsActivePort'), 'utf8');
       const [port, path] = text.trim().split('\n');
       if (port && path) return `ws://127.0.0.1:${port}${path}`;
     } catch { /* not written yet */ }
+    if (chrome.exitCode !== null) {
+      throw new Error(`Chrome exited early (${chrome.exitCode})${stderr.trim() ? `: ${stderr.trim()}` : ''}`);
+    }
     await sleep(100);
   }
-  throw new Error('Chrome DevToolsActivePort never appeared');
+  throw new Error(`Chrome DevToolsActivePort never appeared${stderr.trim() ? `: ${stderr.trim()}` : ''}`);
 }
 
 async function cleanup() {
