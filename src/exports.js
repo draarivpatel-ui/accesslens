@@ -179,7 +179,7 @@ export function certificateMarkdown(before, after = null, issued = new Date().to
     `SHA-256 fingerprint: \`${doc.fingerprint}\``,
     `Issued: ${doc.payload.issued}`,
     '',
-    'The fingerprint covers the canonical payload below and is a tamper check, not a legal signature.',
+    'The fingerprint covers the canonical payload below and is a tamper check, not a legal signature or proof of authorship. A deliberate editor can recompute the digest.',
     '',
     '## Metrics',
     '',

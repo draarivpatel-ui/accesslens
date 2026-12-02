@@ -288,7 +288,7 @@
           <li>Bundle .json: the full report including your pasted source. Review it before sharing.</li>
           <li>Study page .html: a printable study sheet.</li>
           <li>Review .csv: your ratings with the next review dates.</li>
-          <li>Certificate .json/.csv/.md: the signed audit report. It fingerprints the canonical audit payload with a dependency-free SHA-256, so any later edit fails the check. It is a tamper check, not a legal signature, and holds only a hash of the source text.</li>
+          <li>Certificate .json/.csv/.md: the digest-checked audit report. It fingerprints the canonical audit payload with a dependency-free SHA-256, so an edit without a matching digest fails the check. It is a tamper-evident hash check, not a legal signature or proof of authorship; a deliberate editor can also recompute the digest. The report holds only a hash of the source text.</li>
           <li>Handoff .md: the Fix Cards in the chosen format, ready to paste into a GitHub issue, an email or a printed checklist.</li>
         </ul>
       </div>

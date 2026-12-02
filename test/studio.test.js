@@ -225,6 +225,13 @@ test('shipped text files satisfy wording and motion checks', async () => {
     assert.doesNotMatch(source, /scroll-behavior\s*:\s*smooth/i, name);
   }
 });
+test('certificate UI wording discloses the digest-check limit', async () => {
+  const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(source.includes('digest-checked audit report'));
+  assert.ok(source.includes('a deliberate editor can also recompute the digest'));
+  assert.ok(!source.includes('signed audit report'));
+});
+
 test('UI uses a restrictive CSP before script and stylesheet references', async () => {
   const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(source, /connect-src 'none'/);

@@ -620,7 +620,9 @@ test('certificate markdown lists badge verdicts and histograms', () => {
   assert.ok(out.includes('## Sentence-length histograms'));
 });
 test('certificate markdown discloses the tamper-check scope', () => {
-  assert.ok(certificateMarkdown(clubBefore(), null, ISSUED).includes('not a legal signature'));
+  const out = certificateMarkdown(clubBefore(), null, ISSUED);
+  assert.ok(out.includes('not a legal signature or proof of authorship'));
+  assert.ok(out.includes('A deliberate editor can recompute the digest'));
 });
 test('certificate markdown marks a missing copy plainly', () => {
   assert.ok(certificateMarkdown(clubBefore(), null, ISSUED).includes('not built'));

@@ -20,4 +20,4 @@ Inspect a document, see evidence tied to the original, compare an edited copy ag
 
 ## Constraints
 
-Keep pasted content in the current tab. No external calls, storage of documents or executable interpretation of source HTML. Report limited checks as limited checks and keep suggested edits distinct from source material. The certificate fingerprint is a tamper check, not a legal signature. The `#lens=` bookmark only names a shipped example. The brief includes four fictional school examples; it supplies no pilot or comprehension evidence.
+Keep pasted content in the current tab. No external calls, storage of documents or executable interpretation of source HTML. Report limited checks as limited checks and keep suggested edits distinct from source material. The certificate fingerprint is a tamper check, not a legal signature or proof of authorship; a deliberate editor can recompute the digest. The `#lens=` bookmark only names a shipped example. The brief includes four fictional school examples; it supplies no pilot or comprehension evidence.
