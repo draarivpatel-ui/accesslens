@@ -2,7 +2,7 @@
 
 AccessLens is a document inspection and reading studio for students and educators. Paste plain text or HTML, check the source, and review a proposed reading copy before sharing it. Every key point, term and flashcard can be traced back to the original.
 
-**Live demo:** [https://aariv.me/accesslens/](https://aariv.me/accesslens/)
+**Live demo:** [https://aariv.xyz/accesslens/](https://aariv.xyz/accesslens/)
 
 ## Run locally
 
