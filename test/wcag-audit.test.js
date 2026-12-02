@@ -605,7 +605,7 @@ test('certificate CSV stays formula safe like every export', () => {
     assert.doesNotMatch(cell, /^"[=+\-@\u2212]/u, cell);
   }
 });
-test('certificate markdown has the signed header and table', () => {
+test('certificate markdown has the digest header and table', () => {
   const doc = certificateDoc(clubBefore(), clubAfter(), ISSUED);
   const out = certificateMarkdown(clubBefore(), clubAfter(), ISSUED);
   assert.ok(out.startsWith('# AccessLens audit certificate'));

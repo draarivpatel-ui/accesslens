@@ -58,7 +58,7 @@ export const selfTests = [
     run: () => csv([['=SUM(A1:A2)']]).startsWith('"' + "'") },
   { id: 'canonical-sorted', name: 'Canonical JSON sorts keys for a stable fingerprint',
     run: () => canonicalJSON({ b: 1, a: 2 }) === '{"a":2,"b":1}' },
-  { id: 'certificate-verifies', name: 'A signed certificate verifies intact',
+  { id: 'certificate-verifies', name: 'A digest-checked certificate verifies intact',
     run: () => verifyCertificate(certificateJSON(probe(), null, ISSUED)).ok === true },
   { id: 'certificate-tamper-payload', name: 'Editing the payload breaks certificate verification',
     run: () => {

@@ -31,7 +31,7 @@ Strategy: Restrained. Neutral paper and ink with petrol doing the work; acid is 
 
 - Top utility line: brand mark left, section jump links right. The `h1` stands alone; no kicker, no helper line.
 - Desktop: a two-column desk, Source (3fr) beside the Analysis board (2fr), so the readout sits level with the editor it describes.
-- Below the desk: Community fix handoff (barrier chips, an As written paper beside a With the barrier paper that carries an acid offset shadow and an acid tally, then Fix Cards in a responsive grid with a brick, acid or plain priority pill and a petrol, brick or gray left rule), then Comparison as two ruled paper columns (Original against Reading copy), then the WCAG 2.2 audit (metric table, two histograms, badge row, signed certificate and its checker), the Study deck, the Self-tests run, then Help as a single `details`.
+- Below the desk: Community fix handoff (barrier chips, an As written paper beside a With the barrier paper that carries an acid offset shadow and an acid tally, then Fix Cards in a responsive grid with a brick, acid or plain priority pill and a petrol, brick or gray left rule), then Comparison as two ruled paper columns (Original against Reading copy), then the WCAG 2.2 audit (metric table, two histograms, badge row, digest-checked certificate and its checker), the Study deck, the Self-tests run, then Help as a single `details`.
 - Mobile (under 920 px): one column; controls wrap; papers stack; histograms go full width; nothing scrolls sideways.
 
 ## Materials
