@@ -481,7 +481,7 @@ test('shares match the underlying stats', () => {
   near(jargon.before, before.stats.terms.length / before.stats.words);
 });
 
-// Signed certificate JSON.
+// Digest-checked certificate JSON.
 test('the certificate carries a SHA-256 of the canonical payload', () => {
   const doc = certificateDoc(clubBefore(), clubAfter(), ISSUED);
   assert.equal(doc.algorithm, 'SHA-256');

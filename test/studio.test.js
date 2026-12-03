@@ -229,11 +229,20 @@ test('certificate wording consistently discloses the digest-check limit', async 
   const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(source.includes('digest-checked audit report'));
   assert.ok(source.includes('a deliberate editor can also recompute the digest'));
-  assert.ok(!source.includes('signed audit report'));
-  for (const name of ['DESIGN.md', 'src/sha256.js', 'src/selftest.js']) {
+  const signedClaim = /signed\s+(?:audit\s+)?(?:certificate|report)|signs\s+(?:its|the)\s+payload/i;
+  assert.doesNotMatch(source, signedClaim);
+  for (const name of ['README.md', 'PRODUCT.md', 'DESIGN.md', 'video/narration.txt', 'src/exports.js', 'src/sha256.js', 'src/selftest.js', 'scripts/browser-check.mjs']) {
     const text = await readFile(new URL(`../${name}`, import.meta.url), 'utf8');
-    assert.doesNotMatch(text, /signed certificate|signs its payload|signed audit report/, name);
+    assert.doesNotMatch(text, signedClaim, name);
   }
+});
+
+test('release evidence checklist names every verification gate and the browser fallback', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  for (const required of ['exact commit SHA', 'Node version', 'Chrome or Chromium version', 'npm test', 'npm run eval:check', 'npm run browser:check', 'BROWSER_NOT_RUN']) {
+    assert.ok(readme.includes(required), required);
+  }
+  assert.match(readme, /static source check is not browser evidence/);
 });
 
 test('UI uses a restrictive CSP before script and stylesheet references', async () => {

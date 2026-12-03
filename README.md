@@ -66,6 +66,10 @@ npm run browser:check
 
 The last command requires Chrome or Chromium. It checks the standard macOS and Linux install paths; set `CHROME_PATH` when the executable is elsewhere. It is independent of the app and writes screenshots to `docs/`.
 
+### Release evidence checklist
+
+A release claim needs one retained evidence set at an exact commit SHA. Record the working-tree status, Node version, Chrome or Chromium version, command start time, and the path to each raw result. Run all three commands above. Keep the unit-test output with its pass and fail counts, the frozen evaluation output, the browser-check output, and the screenshots it writes. If Chrome or Chromium is unavailable, record `BROWSER_NOT_RUN`; a unit-test pass or static source check is not browser evidence.
+
 | Frozen synthetic task | Measure |
 | --- | --- |
 | Term spans, 10 cases | 15 true positives, 2 false positives, 1 false negative. Precision 88.2%, recall 93.8%, F1 90.9%. |

@@ -88,7 +88,7 @@ export async function evaluationBundle(before, after) {
 
 export const readingHTML = copy => copy.html;
 
-// Signed audit certificate. The payload holds every computed metric, badge and
+// Digest-checked audit certificate. The payload holds every computed metric, badge and
 // histogram plus a SHA-256 of each source (never the source text itself). The
 // fingerprint is a tamper check on the canonical payload, not a legal signature.
 function certSide(report) {

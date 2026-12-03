@@ -486,7 +486,7 @@ async function main() {
   check('default profile restores the paper columns',
     await evaluate(`document.getElementById('outline').hidden === true && document.querySelector('#comparison .papers').hidden === false && !document.getElementById('comparison').classList.contains('profile-dyslexia') && !document.getElementById('comparison').classList.contains('profile-contrast')`));
 
-  // Signed certificate export and in-page tamper verification.
+  // Digest-checked certificate export and in-page tamper verification.
   await evaluate(`window.__dl = []; window.__blob = null; window.__click = HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click = function () { window.__dl.push({ href: this.href, name: this.download }); };
     const origCreate = URL.createObjectURL.bind(URL);
