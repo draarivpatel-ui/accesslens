@@ -245,7 +245,10 @@ const REPLACED = new Set(['iframe', 'select', 'textarea', 'object', 'embed']);
 const visible = node => !node.aria && !node.excluded && (!node.hidden || REPLACED.has(node.tag));
 // Reading eligibility follows control semantics; Tab eligibility also depends
 // on disabled state and tabindex.
-const tabindexValue = value => /^[\t\n\f\r ]*[+-]?\d+[\t\n\f\r ]*$/.test(value ?? '') ? Number(value) : null;
+const tabindexValue = value => {
+  const match = /^[\t\n\f\r ]*([+-]?\d+)/.exec(value ?? '');
+  return match ? Number(match[1]) : null;
+};
 const CONTROL = node => {
   const a = node.attrs;
   if (node.tag === 'a' || node.tag === 'area') return Object.hasOwn(a, 'href');

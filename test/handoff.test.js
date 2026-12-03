@@ -209,11 +209,18 @@ test('keyboardPath checks every disabled fieldset ancestor and keeps noncontrols
   assert.deepEqual(keyboardPath(r).map(step => step.name), ['Outer legend', 'Both legends', 'Link']);
 });
 
-test('keyboardPath treats non-integer tabindex text as omitted', () => {
-  const r = html('<div tabindex="1.5" aria-label="Bad"></div><div tabindex="1e2" aria-label="Also bad"></div><button tabindex="2.5">Still native</button><button>Natural</button>');
-  assert.deepEqual(keyboardPath(r).map(stop => stop.role + ':' + stop.name), ['Button:Still native', 'Button:Natural']);
-  const positive = html('<div tabindex="2">Second</div><div tabindex="+1">First</div><div tabindex=" 0 ">Zero</div>');
-  assert.deepEqual(keyboardPath(positive).map(stop => stop.stop), [1, 2, 3]);
+test('keyboardPath parses tabindex as a leading signed integer like HTML', () => {
+  const r = html('<div tabindex="1.5" aria-label="Decimal"></div><div tabindex="1e2" aria-label="Exponent"></div>' +
+    '<div tabindex="2abc" aria-label="Letters"></div><button tabindex="2.5">Native decimal</button><button>Natural</button>');
+  assert.deepEqual(keyboardPath(r).map(stop => stop.role + ':' + stop.name), [
+    'Control:Decimal', 'Control:Exponent', 'Control:Letters', 'Button:Native decimal', 'Button:Natural'
+  ]);
+  const signed = html('<div tabindex="-1" aria-label="Negative"></div><div tabindex="0" aria-label="Zero"></div>' +
+    '<div tabindex="+3" aria-label="Plus"></div><div tabindex="  4px" aria-label="Whitespace suffix"></div><button>Natural</button>');
+  assert.deepEqual(keyboardPath(signed).map(stop => stop.name), ['Plus', 'Whitespace suffix', 'Zero', 'Natural']);
+  const invalid = html('<div tabindex="abc" aria-label="Word"></div><div tabindex="" aria-label="Empty"></div>' +
+    '<div tabindex="+" aria-label="Plus only"></div><div tabindex="-" aria-label="Minus only"></div><button>Natural</button>');
+  assert.deepEqual(keyboardPath(invalid).map(stop => stop.name), ['Natural']);
 });
 
 test('keyboardPath orders positive tabindex before natural and zero order with stable ties', () => {
