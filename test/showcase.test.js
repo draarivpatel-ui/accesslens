@@ -79,6 +79,16 @@ test('showcase: handoff and reading copy numbers for the Club page', () => {
   assert.equal(copy.report.issues.length, 0);
 });
 
+test('judge demo: explicit button and polite proof precede the findings', async () => {
+  const html = await readFile(new URL('index.html', root), 'utf8');
+  assert.match(html, /<button type="button" id="judge-demo"[^>]*>Run 30s Judge Demo<\/button>/);
+  assert.match(html, /id="judge-proof"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+  assert.match(html, /id="judge-proof-details" hidden/);
+  assert.ok(html.indexOf('id="judge-demo"') < html.indexOf('class="desk"'));
+  assert.ok(html.indexOf('id="judge-proof"') < html.indexOf('<ol id="issues"'));
+  assert.match(html, /not a repaired website or proof of WCAG conformance/);
+});
+
 test('showcase: the demo narration quotes the numbers the engine produces', async () => {
   const narration = await readFile(new URL('video/narration.txt', root), 'utf8');
   const report = inspectDocument(club.source, club.mode);

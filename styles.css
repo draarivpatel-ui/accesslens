@@ -109,6 +109,42 @@ h1 {
   letter-spacing: -0.015em;
 }
 
+.judge-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin: 0.6rem 0 1.4rem;
+}
+
+.judge-intro h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  max-width: 32ch;
+  flex: 1 1 20rem;
+}
+
+.judge-intro button {
+  max-width: 100%;
+}
+
+.judge-proof {
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-raised);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.judge-proof p { margin: 0; }
+.judge-proof #judge-proof-details p { margin-top: 0.45rem; }
+.judge-proof-summary { color: var(--ink); font-weight: 700; }
+
 h2 {
   font-family: var(--serif);
   font-weight: 600;

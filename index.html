@@ -41,7 +41,10 @@
 </header>
 
 <main>
-  <h1>AccessLens</h1>
+  <div class="judge-intro">
+    <h1>Small website barriers shut readers out.</h1>
+    <button type="button" id="judge-demo" class="primary" aria-controls="judge-proof" aria-describedby="judge-proof-summary">Run 30s Judge Demo</button>
+  </div>
 
   <div class="desk">
     <section id="source" aria-labelledby="source-h" tabindex="-1">
@@ -68,6 +71,14 @@
 
     <section id="analysis" aria-labelledby="analysis-h">
       <h2 id="analysis-h">Analysis board</h2>
+      <div id="judge-proof" class="judge-proof" role="status" aria-live="polite" aria-atomic="true" aria-label="Judge demo proof" tabindex="-1">
+        <p id="judge-proof-summary" class="judge-proof-summary">Load Club page HTML and build a reading copy. This replaces the editor text.</p>
+        <div id="judge-proof-details" hidden>
+          <p id="judge-proof-metrics"></p>
+          <p id="judge-proof-fixes"></p>
+          <p>Reading copy only, not a repaired website or proof of WCAG conformance.</p>
+        </div>
+      </div>
       <p id="status" role="status" class="status">Ready. Pick an example or paste a document, then Run checks.</p>
       <p id="handoff-teaser" class="teaser" hidden><span id="handoff-teaser-text"></span>
         <button type="button" id="handoff-open">Open the fix handoff</button>

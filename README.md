@@ -16,6 +16,8 @@ Open the loopback URL printed by the server. The same static files can be hosted
 
 ## Try the studio
 
+For a short walkthrough, choose **Run 30s Judge Demo** beside the opening problem statement. It replaces the editor text with Club page HTML, runs the real checks, builds the reading copy and updates a polite live proof card with source/copy finding counts, estimated grades and Fix Card priorities. The handoff and comparison below use those same reports. Editing, changing examples or modes, or running either step manually clears the demo proof. Normal page load still checks the opening example without building a copy. A reading copy is an editorial draft, not a repaired website or proof of WCAG conformance.
+
 1. The **Club page HTML** example is already checked when the page opens, and the analysis board lists its 13 findings. Each example chip shows how many findings its document produces. Paste a document or pick another example, select its input mode and run the checks. Picking an example writes a `#lens=` hash to the address bar; opening that URL later reloads the same example, and nothing else is stored.
 2. Open a flagged item to select its original source. Use the key points to find important sentences, not to replace a full read.
 3. Build a reading copy. Compare the actual change in estimate and check count. Read the manual review notes before exporting.

@@ -543,6 +543,41 @@ async function main() {
   check('in-page self-test suite passes', selftest.total >= 20 && selftest.total === selftest.passed,
     `${selftest.passed}/${selftest.total} ${selftest.status}`);
 
+  const judgeProofMatches = `(async () => {
+    const { presets } = await import('./src/presets.js');
+    const { inspectDocument, buildReadingCopy } = await import('./src/remediate.js');
+    const { buildFixCards, packSummary } = await import('./src/handoff.js');
+    const club = presets.find(p => p.id === 'club');
+    const before = inspectDocument(club.source, club.mode);
+    const after = buildReadingCopy(before).report;
+    const fixes = packSummary(buildFixCards(before));
+    const metrics = document.getElementById('judge-proof-metrics').textContent;
+    const summary = document.getElementById('judge-proof-fixes').textContent;
+    return document.getElementById('document').value === club.source
+      && document.getElementById('mode').value === club.mode
+      && document.querySelector('#examples input[value="club"]').checked
+      && !document.getElementById('judge-proof-details').hidden
+      && metrics.includes('Findings ' + before.issues.length + ' in source, ' + after.issues.length + ' in reading copy')
+      && metrics.includes(before.stats.fk.toFixed(2) + ' to ' + after.stats.fk.toFixed(2))
+      && summary.includes(fixes.total + ' Fix Cards for the source, ' + fixes.high + ' high priority, ' + fixes.people.length + ' reader groups')
+      && document.activeElement.id === 'judge-proof';
+  })()`;
+  await click('#judge-demo');
+  check('judge demo proof matches live engine reports', await evaluate(judgeProofMatches));
+  await click('#judge-demo');
+  check('judge demo replays without toggling the result off', await evaluate(judgeProofMatches));
+  for (const [name, edit] of [
+    ['source edit', `const el = document.getElementById('document'); el.value += ' '; el.dispatchEvent(new Event('input', { bubbles: true }));`],
+    ['mode change', `const el = document.getElementById('mode'); el.value = 'text'; el.dispatchEvent(new Event('change', { bubbles: true }));`],
+    ['example change', `const el = document.querySelector('#examples input[value="aid"]'); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true }));`],
+    ['manual run', `document.getElementById('run').click();`],
+    ['manual reading copy', `document.getElementById('repair').click();`]
+  ]) {
+    await click('#judge-demo');
+    await evaluate(`(() => { ${edit} })()`);
+    check(`judge proof clears after ${name}`, await evaluate(`document.getElementById('judge-proof-details').hidden && document.getElementById('judge-proof-metrics').textContent === ''`));
+  }
+
   await mkdir(DOCS, { recursive: true });
   // The first-screen capture shows the teaching line in the status strip, not a file-saved message,
   // and the default state of the Key commands switch, which an earlier step turned on.
@@ -611,6 +646,13 @@ async function main() {
   await click('#learn-close');
   await cdp.send('Page.captureScreenshot', { format: 'png' }, sid);
   check('390x844: math drawer closes', await evaluate(`document.getElementById('learn').open === false`));
+
+  await click('#judge-demo');
+  check('390x844: judge demo proof matches the engine', await evaluate(judgeProofMatches));
+  const proofRect = await rectOf('#judge-proof');
+  check('390x844: judge proof is visible without horizontal overflow',
+    proofRect.top >= 0 && proofRect.bottom <= 845 && proofRect.left >= 0 && proofRect.right <= 391
+      && await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`));
 
   const badMobile = requests.filter(u => u && !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('devtools:'));
   check('no external requests after mobile pass', badMobile.length === 0, badMobile.slice(0, 3).join(', '));

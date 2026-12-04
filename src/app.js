@@ -181,7 +181,15 @@ function renderIdleDeck(message) {
   deckIdleEl.textContent = message || 'Cards appear here after Run checks. Reveal each card, then rate your recall from 0 to 5 to build a review schedule.';
 }
 
+function resetJudgeProof() {
+  $('judge-proof-summary').textContent = 'Load Club page HTML and build a reading copy. This replaces the editor text.';
+  $('judge-proof-details').hidden = true;
+  $('judge-proof-metrics').textContent = '';
+  $('judge-proof-fixes').textContent = '';
+}
+
 function invalidate() {
+  resetJudgeProof();
   if (!state.report && !state.copy) return;
   state.report = null;
   state.copy = null;
@@ -629,6 +637,7 @@ function rateCard() {
 }
 
 function run() {
+  resetJudgeProof();
   const source = sourceEl.value;
   if (!source.trim()) {
     setStatus('Nothing to check. Paste a document or pick an example first.', 'err');
@@ -663,12 +672,14 @@ function run() {
     if (report.parsed?.limited) notes.push('deep HTML was cut off');
     if (report.stats.truncated) notes.push('ranking covered the first 400 sentences');
     setStatus(`Checked ${report.stats.words} words in ${report.stats.sentences} sentences: ${count} finding${count === 1 ? '' : 's'}.${notes.length ? ` Note: ${notes.join('; ')}.` : ''}`);
+    return true;
   } catch (err) {
     setStatus(`Run failed: ${err.message}`, 'err');
   }
 }
 
 function repair() {
+  resetJudgeProof();
   if (!state.report) {
     setStatus('Run checks before building a reading copy.', 'err');
     return;
@@ -684,9 +695,31 @@ function repair() {
     if (state.profile === 'outline') renderOutline();
     setExports({ analyzed: true, repaired: true });
     setStatus('Reading copy built. The suggested edit sits beside the original below.');
+    return true;
   } catch (err) {
     setStatus(`Could not build the reading copy: ${err.message}`, 'err');
   }
+}
+
+function runJudgeDemo() {
+  const index = presets.findIndex(preset => preset.id === DEFAULT_PRESET_ID);
+  selectPreset(index);
+  const input = examplesEl.querySelector(`input[value="${presets[index].id}"]`);
+  input.checked = true;
+  if (!run() || !repair()) {
+    $('judge-proof-summary').textContent = 'Demo stopped. Check the analysis status, then try again.';
+    return;
+  }
+  const before = state.report;
+  const after = state.copy.report;
+  const summary = packSummary(buildFixCards(before));
+  const grade = value => value === null ? 'n/a' : value.toFixed(2);
+  $('judge-proof-summary').textContent = `${presets[index].label} checked. Reading copy ready.`;
+  $('judge-proof-metrics').textContent = `Findings ${before.issues.length} in source, ${after.issues.length} in reading copy. Estimated grade ${grade(before.stats.fk)} to ${grade(after.stats.fk)}.`;
+  $('judge-proof-fixes').textContent = `${summary.total} Fix Cards for the source, ${summary.high} high priority, ${summary.people.length} reader groups. Open the fix handoff below to inspect them.`;
+  $('judge-proof-details').hidden = false;
+  $('judge-proof').scrollIntoView({ block: 'center' });
+  $('judge-proof').focus({ preventScroll: true });
 }
 
 function download(name, text, mime) {
@@ -1020,6 +1053,7 @@ learnEl.addEventListener('click', event => { if (event.target === learnEl) learn
 for (const id of ['learn-fg', 'learn-bg']) $(id).addEventListener('input', renderContrastMath);
 for (const id of ['t-size', 't-gap']) $(id).addEventListener('input', renderTargetMath);
 
+$('judge-demo').addEventListener('click', runJudgeDemo);
 runEl.addEventListener('click', run);
 repairEl.addEventListener('click', repair);
 sourceEl.addEventListener('input', () => { updateCount(); clearExample(); clearLensHash(); invalidate(); });
