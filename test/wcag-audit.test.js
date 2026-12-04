@@ -492,6 +492,13 @@ test('the certificate carries a SHA-256 of the canonical payload', () => {
 test('the certificate is deterministic for a fixed issue time', () => {
   assert.equal(certificateJSON(clubBefore(), clubAfter(), ISSUED), certificateJSON(clubBefore(), clubAfter(), ISSUED));
 });
+test('certificate formats share one fingerprint for a fixed report state', () => {
+  const before = clubBefore();
+  const after = clubAfter();
+  const fingerprint = JSON.parse(certificateJSON(before, after, ISSUED)).fingerprint;
+  assert.ok(certificateCSV(before, after, ISSUED).includes(fingerprint));
+  assert.ok(certificateMarkdown(before, after, ISSUED).includes(fingerprint));
+});
 test('a different issue time changes the fingerprint', () => {
   const a = certificateDoc(clubBefore(), null, ISSUED);
   const b = certificateDoc(clubBefore(), null, '2026-06-06T00:00:00.000Z');

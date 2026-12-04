@@ -70,6 +70,18 @@ const selftestsListEl = $('selftests-list');
 
 const state = { report: null, copy: null, ratings: {}, card: 0, revealed: false, profile: 'default',
   barrier: 'cognitive', barrierChosen: false, audience: 'nonprofit', format: 'github', runs: 0 };
+let judgeSession = null;
+let certificateIssue = null;
+
+function certificateIssued() {
+  const before = state.report;
+  const after = state.copy?.report ?? null;
+  if (!before) return undefined;
+  if (!certificateIssue || certificateIssue.before !== before || certificateIssue.after !== after) {
+    certificateIssue = { before, after, issued: new Date().toISOString() };
+  }
+  return certificateIssue.issued;
+}
 
 const EXPORT_IDS = {
   html: 'export-html',
@@ -189,6 +201,7 @@ function resetJudgeProof() {
 }
 
 function invalidate() {
+  cancelJudgeDemo(false);
   resetJudgeProof();
   if (!state.report && !state.copy) return;
   state.report = null;
@@ -637,6 +650,7 @@ function rateCard() {
 }
 
 function run() {
+  if (judgeSession && !judgeSession.working) cancelJudgeDemo(false);
   resetJudgeProof();
   const source = sourceEl.value;
   if (!source.trim()) {
@@ -679,6 +693,7 @@ function run() {
 }
 
 function repair() {
+  if (judgeSession && !judgeSession.working) cancelJudgeDemo(false);
   resetJudgeProof();
   if (!state.report) {
     setStatus('Run checks before building a reading copy.', 'err');
@@ -701,25 +716,72 @@ function repair() {
   }
 }
 
+function setJudgeDemoActive(active) {
+  const button = $('judge-demo');
+  button.textContent = active ? 'Stop judge demo' : 'Run 30s Judge Demo';
+  button.setAttribute('aria-pressed', String(active));
+}
+
+function cancelJudgeDemo(announceStop = true) {
+  if (!judgeSession) return;
+  judgeSession.cancelled = true;
+  judgeSession = null;
+  setJudgeDemoActive(false);
+  if (announceStop) $('judge-proof-summary').textContent = 'Demo stopped. Check the analysis status, then try again.';
+}
+
+function judgePause(session, ms) {
+  return new Promise(resolve => setTimeout(() => resolve(!session.cancelled), ms));
+}
+
 function runJudgeDemo() {
+  if (judgeSession) {
+    cancelJudgeDemo(true);
+    return;
+  }
   const index = presets.findIndex(preset => preset.id === DEFAULT_PRESET_ID);
   selectPreset(index);
   const input = examplesEl.querySelector(`input[value="${presets[index].id}"]`);
   input.checked = true;
-  if (!run() || !repair()) {
-    $('judge-proof-summary').textContent = 'Demo stopped. Check the analysis status, then try again.';
-    return;
-  }
-  const before = state.report;
-  const after = state.copy.report;
-  const summary = packSummary(buildFixCards(before));
-  const grade = value => value === null ? 'n/a' : value.toFixed(2);
-  $('judge-proof-summary').textContent = `${presets[index].label} checked. Reading copy ready.`;
-  $('judge-proof-metrics').textContent = `Findings ${before.issues.length} in source, ${after.issues.length} in reading copy. Estimated grade ${grade(before.stats.fk)} to ${grade(after.stats.fk)}.`;
-  $('judge-proof-fixes').textContent = `${summary.total} Fix Cards for the source, ${summary.high} high priority, ${summary.people.length} reader groups. Open the fix handoff below to inspect them.`;
-  $('judge-proof-details').hidden = false;
-  $('judge-proof').scrollIntoView({ block: 'center' });
-  $('judge-proof').focus({ preventScroll: true });
+  const session = { cancelled: false, working: false };
+  judgeSession = session;
+  setJudgeDemoActive(true);
+  void (async () => {
+    const automated = callback => {
+      session.working = true;
+      const result = callback();
+      session.working = false;
+      return result;
+    };
+    try {
+      $('judge-proof-summary').textContent = 'Club page HTML loaded. Running the real checks...';
+      if (!await judgePause(session, 350)) return;
+      if (!automated(run)) throw new Error('analysis failed');
+      $('judge-proof-summary').textContent = 'Checks complete. Building the reading copy...';
+      if (!await judgePause(session, 450)) return;
+      if (!automated(repair)) throw new Error('reading copy failed');
+      $('judge-proof-summary').textContent = 'Reading copy built. Comparing the proof metrics...';
+      if (!await judgePause(session, 450)) return;
+      if (!state.report || !state.copy) throw new Error('proof state missing');
+      const before = state.report;
+      const after = state.copy.report;
+      const summary = packSummary(buildFixCards(before));
+      const grade = value => value === null ? 'n/a' : value.toFixed(2);
+      $('judge-proof-summary').textContent = `${presets[index].label} checked. Reading copy ready.`;
+      $('judge-proof-metrics').textContent = `Findings ${before.issues.length} in source, ${after.issues.length} in reading copy. Estimated grade ${grade(before.stats.fk)} to ${grade(after.stats.fk)}.`;
+      $('judge-proof-fixes').textContent = `${summary.total} Fix Cards for the source, ${summary.high} high priority, ${summary.people.length} reader groups. Open the fix handoff below to inspect them.`;
+      $('judge-proof-details').hidden = false;
+      $('judge-proof').scrollIntoView({ block: 'center' });
+      $('judge-proof').focus({ preventScroll: true });
+    } catch {
+      if (!session.cancelled) $('judge-proof-summary').textContent = 'Demo stopped. Check the analysis status, then try again.';
+    } finally {
+      if (judgeSession === session) {
+        judgeSession = null;
+        setJudgeDemoActive(false);
+      }
+    }
+  })();
 }
 
 function download(name, text, mime) {
@@ -752,9 +814,9 @@ const EXPORTERS = {
     return ['accesslens-study.html', studyHTML(state.copy, state.report), 'text/html'];
   },
   'export-review': () => ['accesslens-review.csv', reviewCSV(state.report.cards, state.ratings), 'text/csv'],
-  'export-cert': () => ['accesslens-certificate.json', certificateJSON(state.report, state.copy?.report ?? null), 'application/json'],
-  'export-certcsv': () => ['accesslens-certificate.csv', certificateCSV(state.report, state.copy?.report ?? null), 'text/csv'],
-  'export-certmd': () => ['accesslens-certificate.md', certificateMarkdown(state.report, state.copy?.report ?? null), 'text/markdown']
+  'export-cert': () => ['accesslens-certificate.json', certificateJSON(state.report, state.copy?.report ?? null, certificateIssued()), 'application/json'],
+  'export-certcsv': () => ['accesslens-certificate.csv', certificateCSV(state.report, state.copy?.report ?? null, certificateIssued()), 'text/csv'],
+  'export-certmd': () => ['accesslens-certificate.md', certificateMarkdown(state.report, state.copy?.report ?? null, certificateIssued()), 'text/markdown']
 };
 
 for (const id of Object.values(EXPORT_IDS)) {

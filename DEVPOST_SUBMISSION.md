@@ -1,6 +1,6 @@
 # AccessLens Devpost submission text
 
-Verified facts for the seven Devpost prompts, ready to paste and edit. Every number below was recomputed from the repository on 3 December 2026 with `npm test`, `npm run eval` and a real headless browser. Each blockquote is a note for the author and is not meant to be pasted.
+Verified facts for the seven Devpost prompts, ready to paste and edit. Every number below was recomputed from the repository on 4 December 2026 with `npm test`, `npm run eval` and a real headless browser. Each blockquote is a note for the author and is not meant to be pasted.
 
 > The sentences in the first person are yours to write. The facts under each prompt are checked, and the note in each blockquote says what only you can add.
 
@@ -36,7 +36,7 @@ Verified facts for the seven Devpost prompts, ready to paste and edit. Every num
 - TextRank, four readability formulas and the WCAG contrast math are written in plain JavaScript.
 - The SHA-256 implementation is dependency free and checked against the FIPS 180-4 known answers.
 - The page ships 23 in-page self-tests that run the same code the page uses.
-- The test suite has 711 tests and all 711 pass.
+- The test suite has 713 tests and all 713 pass.
 - A headless browser check drives the real page at 1440 by 900 and 390 by 844 with real pointer events. It reports 0 console errors, 0 uncaught exceptions and 0 external requests.
 
 > Name the tools you used to write the code and the terms on which you used them. See the note on automated tools at the end of this file.
@@ -60,7 +60,7 @@ Verified facts for the seven Devpost prompts, ready to paste and edit. Every num
 | Key sentences | TextRank matches 13 of 18 labeled sentences (72.2%). Taking the first three sentences matches 8 of 18 (44.4%) | 6 labeled cases |
 | Club page example | 13 findings, 13 fixes, 8 high priority, 5 groups of readers helped | the example that opens on load |
 | In-page self-tests | 23 of 23 pass | the page's own self-test list |
-| Unit tests | 711 of 711 pass | `npm test` on 3 December 2026 |
+| Unit tests | 713 of 713 pass | `npm test` on 4 December 2026 |
 
 The suite is small and synthetic. It is a regression benchmark, not evidence of classroom or population-level performance.
 

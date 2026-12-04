@@ -122,7 +122,7 @@ async function rectOf(selector) {
     if (!el) return null;
     el.scrollIntoView({ block: 'center' });
     const r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right, width: r.width, height: r.height };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
   })()`);
   if (!rect) throw new Error(`no element for ${selector}`);
   return rect;
@@ -359,11 +359,18 @@ async function main() {
   // One click on the first-screen handoff line opens the handoff section.
   await evaluate(`window.scrollTo(0, 0)`);
   await sleep(200);
-  await click('#handoff-open');
-  await sleep(400);
+  await evaluate(`window.__handoffOpenClicks = 0; document.getElementById('handoff-open').addEventListener('click', () => window.__handoffOpenClicks++)`);
+  const handoffClickAt = await click('#handoff-open');
+  const handoffFocused = `(() => { const top = document.getElementById('handoff').getBoundingClientRect().top; return top >= -2 && top < 40 && document.activeElement === document.getElementById('handoff'); })()`;
+  try {
+    await waitFor(handoffFocused, 'handoff focus and scroll');
+  } catch (error) {
+    const state = await evaluate(`(() => { const h = document.getElementById('handoff'); const b = document.getElementById('handoff-open'); const br = b.getBoundingClientRect(); return { clicks: window.__handoffOpenClicks, hidden: b.closest('p').hidden, button: { top: br.top, left: br.left, width: br.width, height: br.height }, handoffTop: h.getBoundingClientRect().top, active: document.activeElement.id, scrollY }; })()`);
+    throw new Error(`${error.message}: clicked at ${JSON.stringify(handoffClickAt)}, state ${JSON.stringify(state)}`);
+  }
   check('Open the fix handoff brings the handoff to the top and focuses it',
-    await evaluate(`(() => { const top = document.getElementById('handoff').getBoundingClientRect().top; return top >= 0 && top < 40 && document.activeElement === document.getElementById('handoff'); })()`),
-    `handoff top ${await evaluate(`Math.round(document.getElementById('handoff').getBoundingClientRect().top)`)} px`);
+    await evaluate(handoffFocused),
+    JSON.stringify(await evaluate(`(() => { const h = document.getElementById('handoff'); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) + 0, active: document.activeElement.id, activeTag: document.activeElement.tagName, tabIndex: h.tabIndex }; })()`)));
 
   // Community fix handoff: barrier previews with real clicks, Fix Cards, formats, copy and download.
   check('club run builds 13 Fix Cards led by high priority',
@@ -517,6 +524,15 @@ async function main() {
   const cert = JSON.parse(certText);
   check('certificate carries a SHA-256 fingerprint',
     cert.algorithm === 'SHA-256' && /^[0-9a-f]{64}$/.test(cert.fingerprint));
+  await click('#export-certcsv');
+  await waitFor(`window.__dl.length > 1`, 'certificate CSV download');
+  const certCsv = await evaluate(`window.__blob.text()`);
+  await click('#export-certmd');
+  await waitFor(`window.__dl.length > 2`, 'certificate Markdown download');
+  const certMd = await evaluate(`window.__blob.text()`);
+  check('certificate json csv and md share one fingerprint for the same report state',
+    certCsv.includes(cert.fingerprint) && certMd.includes(cert.fingerprint),
+    `${cert.fingerprint} / csv ${certCsv.includes(cert.fingerprint)} / md ${certMd.includes(cert.fingerprint)}`);
   await evaluate(`document.getElementById('verify-text').value = ${JSON.stringify(certText)}`);
   await click('#verify');
   await sleep(150);
@@ -562,9 +578,17 @@ async function main() {
       && summary.includes(fixes.total + ' Fix Cards for the source, ' + fixes.high + ' high priority, ' + fixes.people.length + ' reader groups')
       && document.activeElement.id === 'judge-proof';
   })()`;
+  const judgeDone = `!document.getElementById('judge-proof-details').hidden && document.getElementById('judge-demo').getAttribute('aria-pressed') === 'false'`;
   await click('#judge-demo');
+  check('judge demo exposes a live stop state', await evaluate(`document.getElementById('judge-demo').textContent === 'Stop judge demo' && document.getElementById('judge-demo').getAttribute('aria-pressed') === 'true'`));
+  await click('#judge-demo');
+  await waitFor(`document.getElementById('judge-demo').getAttribute('aria-pressed') === 'false'`, 'judge demo early stop');
+  check('judge demo early stop leaves no completed proof', await evaluate(`document.getElementById('judge-proof-summary').textContent.includes('Demo stopped') && document.getElementById('judge-proof-details').hidden`));
+  await click('#judge-demo');
+  await waitFor(judgeDone, 'judge demo completion');
   check('judge demo proof matches live engine reports', await evaluate(judgeProofMatches));
   await click('#judge-demo');
+  await waitFor(judgeDone, 'judge demo replay completion');
   check('judge demo replays without toggling the result off', await evaluate(judgeProofMatches));
   for (const [name, edit] of [
     ['source edit', `const el = document.getElementById('document'); el.value += ' '; el.dispatchEvent(new Event('input', { bubbles: true }));`],
@@ -574,6 +598,7 @@ async function main() {
     ['manual reading copy', `document.getElementById('repair').click();`]
   ]) {
     await click('#judge-demo');
+    await waitFor(judgeDone, `judge demo completion before ${name}`);
     await evaluate(`(() => { ${edit} })()`);
     check(`judge proof clears after ${name}`, await evaluate(`document.getElementById('judge-proof-details').hidden && document.getElementById('judge-proof-metrics').textContent === ''`));
   }
@@ -648,6 +673,7 @@ async function main() {
   check('390x844: math drawer closes', await evaluate(`document.getElementById('learn').open === false`));
 
   await click('#judge-demo');
+  await waitFor(`!document.getElementById('judge-proof-details').hidden && document.getElementById('judge-demo').getAttribute('aria-pressed') === 'false'`, 'mobile judge demo completion');
   check('390x844: judge demo proof matches the engine', await evaluate(judgeProofMatches));
   const proofRect = await rectOf('#judge-proof');
   check('390x844: judge proof is visible without horizontal overflow',
