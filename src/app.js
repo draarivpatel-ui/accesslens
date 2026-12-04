@@ -1,4 +1,4 @@
-import { presets } from './presets.js';
+import { DEFAULT_PRESET_ID, exampleLabel, presets } from './presets.js';
 import { inspectDocument, buildReadingCopy, MAX_SOURCE } from './remediate.js';
 import { auditCSV, ankiTSV, certificateCSV, certificateJSON, certificateMarkdown, evaluationBundle, readingHTML, reviewCSV, studyHTML, verifyCertificate } from './exports.js';
 import { shortcutAction } from './shortcuts.js';
@@ -223,12 +223,14 @@ function buildExamplePicker() {
     input.name = 'example';
     input.value = preset.id;
     input.addEventListener('change', () => { if (input.checked) selectPreset(index); });
-    label.append(input, el('span', null, preset.label));
+    /* Each chip says how many findings its example produces, so the picker
+       shows which example has something to catch before it is opened. The
+       count comes from the same check that runs on Load. */
+    const findings = (inspectDocument(preset.source, preset.mode).issues || []).length;
+    label.append(input, el('span', null, exampleLabel(preset, findings)));
     chips.append(label);
   });
   examplesEl.append(chips);
-  const first = chips.querySelector('input');
-  if (first) first.checked = true;
 }
 
 function buildModePicker() {
@@ -866,13 +868,21 @@ function renderFixCards() {
     fixCardsEl.append(li);
   });
   fixTextEl.value = text;
+  /* The summary line beside the findings is the one-click way in to the
+     handoff, which otherwise sits well below the first screen. */
+  const teaser = $('handoff-teaser');
+  teaser.hidden = cards.length === 0;
+  $('handoff-teaser-text').textContent = `Fix handoff: ${summary.total} fix${summary.total === 1 ? '' : 'es'}, ${summary.high} high priority, ${summary.people.length} group${summary.people.length === 1 ? '' : 's'} helped.`;
 }
 
 function renderHandoff() {
   const ready = Boolean(state.report);
   handoffIdleEl.hidden = ready;
   handoffBodyEl.hidden = !ready;
-  if (!ready) return;
+  if (!ready) {
+    $('handoff-teaser').hidden = true;
+    return;
+  }
   if (!state.barrierChosen) {
     state.barrier = state.report.parsed ? 'screenreader' : 'cognitive';
     const input = $('barrier-chips').querySelector(`input[value="${state.barrier}"]`);
@@ -917,6 +927,11 @@ $('fix-download').addEventListener('click', () => {
   const name = `accesslens-handoff-${state.format}.md`;
   download(name, currentPack().text, 'text/markdown');
   fixStatus(`Saved ${name}.`);
+});
+$('handoff-open').addEventListener('click', () => {
+  const handoff = $('handoff');
+  handoff.scrollIntoView({ block: 'start' });
+  handoff.focus({ preventScroll: true });
 });
 
 // "How WCAG 2.2 math works" drawer.
@@ -1077,14 +1092,14 @@ document.addEventListener('keydown', event => {
 
 buildModePicker();
 buildExamplePicker();
+/* The page opens on the bookmarked example, or on the default example that
+   carries findings, so the first screen already shows a checked document. */
 const hashed = presetIndexFromHash();
-if (hashed >= 0) {
-  const input = examplesEl.querySelector(`input[value="${presets[hashed].id}"]`);
-  if (input) input.checked = true;
-  selectPreset(hashed, { updateHash: false });
-} else if (presets[0]) {
-  selectPreset(0, { updateHash: false });
-}
+const showcase = presets.findIndex(p => p.id === DEFAULT_PRESET_ID);
+const opening = hashed >= 0 ? hashed : Math.max(0, showcase);
+const openingInput = examplesEl.querySelector(`input[value="${presets[opening].id}"]`);
+if (openingInput) openingInput.checked = true;
+selectPreset(opening, { updateHash: false });
 buildHandoffControls();
 updateCount();
 renderIdleAnalysis();

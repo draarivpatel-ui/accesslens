@@ -170,7 +170,9 @@ h2 {
 textarea#document {
   display: block;
   width: 100%;
-  min-height: 19rem;
+  /* Nine ruled lines, the height the rows attribute gives the editor. The
+     floor only matters when a reader drags the box shorter. */
+  min-height: 16.5rem;
   resize: vertical;
   background:
     repeating-linear-gradient(
@@ -282,6 +284,17 @@ kbd {
 }
 .status.err { color: var(--brick); background: var(--brick-wash); border-color: rgba(143, 47, 31, 0.45); }
 .status.err::before { background: var(--brick); }
+
+/* Fix handoff summary: the one-click way from the findings to the handoff. */
+.teaser {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
 
 .readout-wrap { display: flex; gap: 0.9rem; margin-top: 1rem; align-items: flex-start; }
 .readout-mark { flex: 0 0 auto; width: 34px; height: 34px; color: var(--ink); margin-top: 0.1rem; }

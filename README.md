@@ -16,7 +16,7 @@ Open the loopback URL printed by the server. The same static files can be hosted
 
 ## Try the studio
 
-1. The AP Biology example is already checked when the page opens. Load **Club page HTML** or paste a document. Select its input mode and run the checks. Picking an example writes a `#lens=` hash to the address bar; opening that URL later reloads the same example, and nothing else is stored.
+1. The **Club page HTML** example is already checked when the page opens, and the analysis board lists its 13 findings. Each example chip shows how many findings its document produces. Paste a document or pick another example, select its input mode and run the checks. Picking an example writes a `#lens=` hash to the address bar; opening that URL later reloads the same example, and nothing else is stored.
 2. Open a flagged item to select its original source. Use the key points to find important sentences, not to replace a full read.
 3. Build a reading copy. Compare the actual change in estimate and check count. Read the manual review notes before exporting.
 4. Check the WCAG 2.2 audit below the comparison: eight metrics side by side, sentence-length histograms, and a badge row covering reading level, stylesheet contrast and the cognitive-load signal.
@@ -24,7 +24,7 @@ Open the loopback URL printed by the server. The same static files can be hosted
 6. Export the audit certificate in JSON, CSV or Markdown. Paste its text into the fingerprint checker to confirm it was not edited after export.
 7. Reveal and rate a study card. Export Anki-compatible text or an SM-2 review CSV. Download the separate print sheet and print it from the browser.
 8. Run the in-page self-tests to re-verify the shipped math in your own browser.
-9. In Community fix handoff, switch barrier previews, pick who the fixes are for and the format, then copy or download the handoff. Open WCAG math to see how each threshold is computed.
+9. In Community fix handoff, switch barrier previews, pick who the fixes are for and the format, then copy or download the handoff. Open WCAG math to see how each threshold is computed. The **Open the fix handoff** button under the analysis status jumps there from the first screen.
 
 The other examples are a fictional AP Biology classroom activity, a fictional scholarship notice, and a simple library guide. The single-letter `R` and `E` shortcuts are off by default. When enabled, they run the checks and focus the source editor; they do not intercept typing in controls.
 

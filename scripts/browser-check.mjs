@@ -262,6 +262,15 @@ async function main() {
   check('first view opens with the default example already analyzed',
     await evaluate(`document.getElementById('repair').disabled === false && document.querySelectorAll('#readout .group').length >= 4
       && document.getElementById('handoff-body').hidden === false && document.querySelectorAll('#fix-cards .fix-card').length > 0`));
+  // First screen, measured before any step scrolls the page.
+  const firstScreen = await evaluate(`(() => { const r = document.getElementById('run').getBoundingClientRect();
+    const shown = [...document.querySelectorAll('#issues li.issue')].filter((li) => { const b = li.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
+    return { runBottom: r.bottom, shown }; })()`);
+  check('1440x900: Run checks sits above the fold', firstScreen.runBottom <= 900, `bottom edge ${Math.round(firstScreen.runBottom)} px`);
+  check('1440x900: the first screen shows at least one finding', firstScreen.shown >= 1, `${firstScreen.shown} findings in view`);
+  check('example chips state the finding count of each example',
+    await evaluate(`[...document.querySelectorAll('#examples .chip')].map((c) => c.textContent.trim()).join('|') === 'AP Biology lab, 0 findings|Scholarship notice, 0 findings|Club page HTML, 13 findings|Clear reference, 0 findings'`),
+    await evaluate(`[...document.querySelectorAll('#examples .chip')].map((c) => c.textContent.trim()).join(' | ')`));
 
   // Keyboard guard: r must do nothing while the toggle is off.
   await click('h1');
@@ -269,10 +278,10 @@ async function main() {
   await sleep(300);
   check('r with toggle off does not run', await evaluate(`document.getElementById('status').dataset.runs === '1'`));
 
-  // Real click on Run checks; the default biology example fills the board.
+  // Real click on Run checks; the default Club page example fills the board.
   await click('#run');
   await waitFor(`document.getElementById('repair').disabled === false`, 'analysis to finish');
-  check('biology board renders readout and language evidence',
+  check('default board renders readout and language evidence',
     await evaluate(`document.querySelectorAll('#readout .group').length >= 4 && document.querySelector('#language-evidence .language-finding') !== null`),
     `${await evaluate(`document.querySelectorAll('#issues .issue').length`)} findings`);
   check('key points carry a finite TextRank score', await evaluate(`(() => {
@@ -347,6 +356,14 @@ async function main() {
   check('club source flags 13 issues', clubIssues === 13, `${clubIssues} found`);
   check('club run yields source language evidence',
     await evaluate(`document.querySelector('#language-evidence .language-finding') !== null`));
+  // One click on the first-screen handoff line opens the handoff section.
+  await evaluate(`window.scrollTo(0, 0)`);
+  await sleep(200);
+  await click('#handoff-open');
+  await sleep(400);
+  check('Open the fix handoff brings the handoff to the top and focuses it',
+    await evaluate(`(() => { const top = document.getElementById('handoff').getBoundingClientRect().top; return top >= 0 && top < 40 && document.activeElement === document.getElementById('handoff'); })()`),
+    `handoff top ${await evaluate(`Math.round(document.getElementById('handoff').getBoundingClientRect().top)`)} px`);
 
   // Community fix handoff: barrier previews with real clicks, Fix Cards, formats, copy and download.
   check('club run builds 13 Fix Cards led by high priority',
@@ -527,9 +544,17 @@ async function main() {
     `${selftest.passed}/${selftest.total} ${selftest.status}`);
 
   await mkdir(DOCS, { recursive: true });
+  // The first-screen capture shows the teaching line in the status strip, not a file-saved message,
+  // and the default state of the Key commands switch, which an earlier step turned on.
+  if (await evaluate(`document.getElementById('keys').checked === true`)) await click('#keys');
+  await click('#run');
+  await waitFor(`document.getElementById('repair').disabled === false`, 'desktop capture run');
+  await sleep(450);
   await evaluate(`window.scrollTo(0, 0)`);
   await sleep(300);
   await capture('desktop.png');
+  await click('#repair');
+  await waitFor(`document.querySelectorAll('#after p, #after li, #after h4, #after h5, #after h6').length > 0`, 'reading copy for the capture');
   await evaluate(`document.getElementById('comparison').scrollIntoView({ block: 'start' })`);
   await sleep(300);
   await capture('remediation.png');

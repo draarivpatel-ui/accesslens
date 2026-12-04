@@ -46,3 +46,19 @@ Ask the librarian if you need more time.
 
 If you lost a book, tell the library staff. They can help you find out what to do next.`}
 ]);
+
+/* The example checked when the page opens without a #lens= bookmark. It is
+   the one shipped example with findings, so the first screen shows a real
+   result. The list above keeps its order: tests and the evaluation read
+   presets[0] as a plain-text document. */
+export const DEFAULT_PRESET_ID = 'club';
+
+/* Chip label that carries the finding count, such as "Club page HTML, 13 findings".
+   A count that is not a whole number of 0 or more is a bug, so it throws
+   rather than printing a count the check never produced. */
+export function exampleLabel(preset, findingCount) {
+  if (!Number.isInteger(findingCount) || findingCount < 0) {
+    throw new RangeError('findingCount must be a whole number of 0 or more');
+  }
+  return `${preset.label}, ${findingCount} finding${findingCount === 1 ? '' : 's'}`;
+}
