@@ -90,3 +90,7 @@ See `scripts/evaluation-corpus.mjs` for the independent hand labels and `docs/ev
 6. **No computed rendering.** Stylesheets, CSS variables, images behind text, alpha blending, unsupported CSS units, and browser defaults are not measured by the inline checks. Lack of a flag is not proof of contrast or WCAG conformance.
 7. **Source parsing limits.** This tokenizer does not implement the HTML living standard's tree recovery, complete entity table or accessible name algorithm. Deep nesting stops at 96 levels; inputs above 60,000 UTF-16 code units must be split. Use a real browser and assistive technology for a full audit.
 8. **Loss of structure in the reading copy.** Forms, destinations, media, and table relationships are not rebuilt. Verify meaning, names, locale and required actions against the original. Use the reading copy as an editorial draft, not a drop-in web replacement.
+
+## AI assistance
+
+AI coding tools wrote most of the code and tests.
