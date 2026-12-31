@@ -214,6 +214,7 @@ test('shortcut guard covers editable and native controls', () => {
 
 test('shipped text files satisfy wording and motion checks', async () => {
   const root = new URL('../', import.meta.url);
+  const aiDisclosure = 'AI coding tools wrote most of the code and tests.';
   const files = ['index.html','styles.css','README.md','PRODUCT.md','DESIGN.md','package.json','.impeccable/design.json','docs/evaluation.json'];
   for (const folder of ['src', 'scripts', 'test']) {
     for (const name of await readdir(new URL(`${folder}/`, root))) files.push(`${folder}/${name}`);
@@ -223,12 +224,16 @@ test('shipped text files satisfy wording and motion checks', async () => {
     assert.doesNotMatch(source, /[\u2013\u2014]/, name);
     assert.doesNotMatch(source, /\b(?:\x43hatGPT|\x43laude)\b/i, name);
     if (name !== 'README.md' && name !== 'test/studio.test.js') {
-      assert.doesNotMatch(source, /\b(?:\x41\x49|artificial\x20intelligence)\b/i, name);
+      /* index.html keeps the wording ban except for the exact disclosure sentence. */
+      const wording = name === 'index.html' ? source.replaceAll(aiDisclosure, '') : source;
+      assert.doesNotMatch(wording, /\b(?:\x41\x49|artificial\x20intelligence)\b/i, name);
     }
     assert.doesNotMatch(source, /scroll-behavior\s*:\s*smooth/i, name);
   }
   const readme = await readFile(new URL('README.md', root), 'utf8');
-  assert.ok(readme.includes('AI coding tools wrote most of the code and tests.'), 'README must include the honest AI coding disclosure');
+  assert.ok(readme.includes(aiDisclosure), 'README must include the honest AI coding disclosure');
+  const indexHtml = await readFile(new URL('index.html', root), 'utf8');
+  assert.ok(indexHtml.includes(aiDisclosure), 'index.html must include the honest AI coding disclosure');
 });
 test('certificate wording consistently discloses the digest-check limit', async () => {
   const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
